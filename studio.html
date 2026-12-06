@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0c0a0c"><meta name="robots" content="noindex">
+  <title>Slip One Frame | Editing studio</title>
+  <link rel="stylesheet" href="studio.css">
+  <script defer src="projects.js"></script><script defer src="portfolio-store.js"></script>
+  <script defer src="portfolio-zip.js"></script><script defer src="studio.js"></script>
+</head>
+<body>
+  <header class="top"><div class="wrap top-in"><a class="back" href="index.html">View portfolio</a><span>Editing studio</span></div></header>
+  <main class="wrap">
+    <div class="intro"><div><p class="kicker">Slip One Frame</p><h1>Studio</h1></div><p>Save a draft to preview your changes in this browser. Export the complete website and redeploy it to update the version visitors see.</p></div>
+    <div class="layout">
+      <aside><nav id="sections" aria-label="Studio sections"></nav><div class="actions">
+        <button type="button" class="primary" id="save">Save draft</button>
+        <a href="index.html?draft=1" target="_blank" rel="noopener" class="button">Preview portfolio</a>
+        <button type="button" id="export">Export website ZIP</button>
+      </div></aside>
+      <section class="panel" id="panel" aria-labelledby="section-name">
+        <div class="section-head"><div><h2 id="section-name">Profile</h2><p class="sub" id="section-help"></p></div><span id="state">Loading</span></div>
+        <div id="collection"></div>
+        <form id="editor"><div id="fields"></div></form>
+      </section>
+    </div>
+    <p class="feedback" id="feedback" role="status" aria-live="polite"></p>
+    <noscript><p>Enable JavaScript to edit the portfolio.</p></noscript>
+  </main>
+</body></html>
