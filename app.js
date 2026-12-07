@@ -336,7 +336,6 @@
       contactSocials.append(visible)
     }
   }
-  dock.append(dockItem('Edit portfolio','edit','spidey.html'))
   const mobile = byId('mobile-nav')
   const nav = document.querySelector('.nav-pill')
   mobile.replaceChildren(...Array.from(nav.children,a=>a.cloneNode(true)))
