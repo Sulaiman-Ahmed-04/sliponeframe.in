@@ -228,7 +228,7 @@
   const filters = ['All work', ...new Set(projects.map(p => p.category).filter(Boolean))]
   function renderProjects() {
     const grid = byId('project-grid')
-    const visible = projects.filter(p => currentFilter === 'All work' || p.category === currentFilter)
+    const visible = projects.filter(p => currentFilter === 'All work' ? !p.sourceFootage : p.category === currentFilter)
     grid.replaceChildren(...visible.map(item => {
       const card = make('article','project')
       const play = make('button','tile')

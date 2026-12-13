@@ -1,0 +1,172 @@
+/* Slip One Frame • optional motion layer. Original markup and dimensions stay intact. */
+.sof-ribbon, .sof-lens, .sof-thread, .sof-cursor { display: none }
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  :root {
+    --sof-out: cubic-bezier(.17, .8, .28, 1);
+    --sof-spring: cubic-bezier(.22, 1.55, .4, 1);
+  }
+
+  /* Reveals are one-shot. No element depends on JS to become visible. */
+  @keyframes sof-focus {
+    from { opacity: .18; translate: 0 .23em; filter: blur(7px) }
+    to { opacity: 1; translate: none; filter: blur(0) }
+  }
+  @keyframes sof-enter {
+    from { opacity: .26; translate: 0 17px }
+    to { opacity: 1; translate: none }
+  }
+  @keyframes sof-line { from { scale: 0 1 } }
+  @keyframes sof-pop {
+    from { opacity: 0; scale: .96; translate: 0 10px }
+  }
+  .hello span, .contact .eyebrow::before { transform-origin: left }
+  .hello span, .sof-seen .eyebrow::before { animation: sof-line .62s var(--sof-out) backwards }
+  .hero h1 > *, .sof-seen:is(h2, .section-head h2) {
+    animation: sof-focus .72s var(--sof-out) backwards;
+  }
+  .hero h1 em { animation-delay: .1s }
+  .hero .role, .hero-intro, .hero-copy .actions, .hero-facts, .hero .location,
+  .sof-seen:not(h2), #mobile-nav:not([hidden]) a {
+    animation: sof-enter .58s var(--sof-out) var(--sof-delay, 0s) backwards;
+  }
+  .hero .role { --sof-delay: .14s }
+  .hero-intro { --sof-delay: .18s }
+  .hero-copy .actions { --sof-delay: .22s }
+  .hero-facts { --sof-delay: .26s }
+  .hero .location { --sof-delay: .3s }
+  .dock, #viewer[open], #mobile-nav:not([hidden]) {
+    animation: sof-pop .32s var(--sof-out) backwards;
+  }
+  #viewer[open]::backdrop { animation: sof-darken .26s ease-out }
+  @keyframes sof-darken { from { opacity: 0 } }
+  #mobile-nav:not([hidden]) a { --sof-delay: .08s }
+  .hamburger span { transition: transform .32s var(--sof-out) }
+  .hamburger[aria-expanded=true] span:first-child { transform: translateY(2.5px) rotate(45deg) }
+  .hamburger[aria-expanded=true] span:last-child { transform: translateY(-2.5px) rotate(-45deg) }
+
+  /* Let the existing pendulum keep its own transform and keyboard controls. */
+  .badge-area.sof-pulling { z-index: 3; pointer-events: none }
+  .sof-ribbon {
+    display: block; position: absolute; inset: 0;
+    width: 100%; height: 100%; overflow: visible; pointer-events: none;
+    opacity: 0; transition: opacity .12s;
+  }
+  .straps .strap { transition: opacity .12s }
+  .sof-flex .strap { opacity: 0 }
+  .sof-flex .sof-ribbon { opacity: 1 }
+  .sof-pulling .strap, .sof-pulling .sof-ribbon { transition: none }
+  #id-card {
+    transform-origin: 50% 0;
+    transition: border-color .3s, box-shadow .35s;
+  }
+  #id-card:is(:hover, :active, :focus-visible) {
+    border-color: #ffd7d9;
+    box-shadow: inset 0 0 0 3px #252024, 0 26px 45px #000a, 0 2px 34px #c21b3945;
+  }
+  #id-card::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(110deg, transparent 18%, #fff1 38%, #fff4 44%, transparent 58%);
+    translate: -115% 0;
+  }
+  #id-card:is(:hover,:focus-visible)::after { animation: sof-shine .94s var(--sof-out) }
+  #badge-portrait { transition: scale .65s var(--sof-out) }
+  #id-card:is(:hover,:focus-visible) #badge-portrait { scale: 1.045 }
+
+  /* The alternate exposure lives inside a lens over the unmodified portrait. */
+  .portrait-panel .sof-lens {
+    display: block; position: absolute; inset: 0; width: 100%; height: 100%;
+    padding: 0; border: 0; background: transparent; cursor: crosshair;
+    touch-action: pan-y pinch-zoom; user-select: none; -webkit-tap-highlight-color: transparent;
+  }
+  .sof-lens:focus-visible { outline-offset: -4px }
+  .sof-lens img {
+    pointer-events: none;
+    clip-path: circle(var(--radius, 0px) at var(--lx, 50%) var(--ly, 34%));
+  }
+  .sof-lens::after {
+    content: ""; position: absolute; pointer-events: none;
+    left: var(--lx, 50%); top: var(--ly, 34%); translate: -50% -50%;
+    width: calc(2 * var(--radius, 0px)); aspect-ratio: 1; border-radius: 50%;
+    box-sizing: border-box; border: 1px solid #ff5e71;
+    box-shadow: inset 0 0 12px #ff35502b, 0 0 0 3px #18050c44, 0 0 20px #ff375537;
+    opacity: var(--lit, 0);
+  }
+  .portrait-panel > span { z-index: 1; pointer-events: none }
+
+  /* Responsive controls, with a moving glint and independent press feedback. */
+  .button, .header-contact, .filters button, .expand, .reel-play, .companion-clip,
+  .frame-controls button, #viewer .close, .nav-pill a, .hamburger {
+    transition: background-color .22s, color .22s, border-color .22s, box-shadow .3s,
+                transform .28s var(--sof-out), translate .28s var(--sof-spring), scale .26s var(--sof-spring);
+  }
+  .button, .header-contact, .expand { position: relative; isolation: isolate; overflow: hidden }
+  .button::after, .header-contact::after, .expand::after {
+    content: ""; position: absolute; pointer-events: none; inset: -10% 0;
+    background: linear-gradient(110deg, transparent 22%, #ffffff12 41%, #ffffff44 49%, transparent 66%);
+    translate: -110% 0;
+  }
+  @keyframes sof-shine { to { translate: 120% 0 } }
+  :is(.button,.header-contact,.expand):is(:hover,:focus-visible)::after {
+    animation: sof-shine .66s var(--sof-out);
+  }
+  .red:is(:hover,:focus-visible) { box-shadow: 0 8px 29px #e6264647, 0 0 0 1px #ff536569 inset }
+  :is(.button,.header-contact,.expand,.filters button,.reel-play,.hamburger,.companion-clip,
+     .frame-controls button:enabled,.dock a,.dock button,#viewer .close):active {
+    scale: .94; transition-duration: 85ms;
+  }
+  .button .play-icon, .button svg, .dock svg, .contact-socials svg,
+  .project .tile-play, .reel-play .play-icon, .service svg, .companion-clip::before {
+    transition: transform .38s var(--sof-spring), background-color .22s, border-color .22s;
+  }
+  .button:is(:hover,:focus-visible) .play-icon, .reel-play:is(:hover,:focus-visible) .play-icon {
+    transform: translateX(2px) scale(1.18);
+  }
+  #email-cta:is(:hover,:focus-visible) svg { transform: translateY(-2px) rotate(-12deg) }
+  #resume:is(:hover,:focus-visible) svg { transform: translateY(2px) }
+  .companion-clip:hover::before { transform: rotate(180deg) }
+  .dock :is(a,button)::after { translate: 0 5px; transition: opacity .18s, translate .24s var(--sof-out) }
+  .dock :is(a,button):is(:hover,:focus-visible)::after { translate: 0 0 }
+  .dock :is(a,button):is(:hover,:focus-visible) svg, .contact-socials a:hover svg { transform: scale(1.14) }
+  .tile:is(:hover,:focus-visible) .tile-play { transform: translate(-3px,-3px) scale(1.12) }
+  .service:hover svg { transform: translateY(-2px) rotate(-7deg) scale(1.12) }
+  .reel-track::after, .reel-track::before { transition: translate .65s var(--sof-out) }
+  .reel-rail:is(:hover,:focus-within) .reel-track::before,
+  .reel-rail:is(:hover,:focus-within) .reel-track::after { translate: var(--sof-scrub, 22px) 0 }
+  .filmstrip img { transition: filter .32s }
+  .filmstrip img:hover { filter: brightness(1.35) }
+
+  @media (any-hover: hover) and (any-pointer: fine) {
+    .sof-thread, .sof-cursor { display: block; pointer-events: none; position: fixed; z-index: 18 }
+    .sof-thread { inset: 0; width: 100%; height: 100%; fill: none; stroke-linecap: round }
+    .sof-cursor {
+      top: 0; left: 0; width: 25px; height: 25px; border: 1px solid #ff6e80a6;
+      border-radius: 50%; opacity: 0; translate: -50% -50%;
+      box-shadow: 0 0 18px #ff35532b, inset 0 0 12px #ff395215;
+      transition: opacity .2s, scale .28s var(--sof-spring), border-color .3s;
+    }
+    .sof-cursor.sof-on { opacity: .94 }
+    .sof-cursor.sof-hot { scale: 1.48; border-color: #ffb8c280 }
+    body:has(#viewer[open]) :is(.sof-cursor,.sof-thread) { display: none }
+    :is(.filters button, .nav-pill a, .expand):hover { translate: 0 -2px }
+    .project .tile, .still, .service {
+      transition: border-color .26s, transform .46s var(--sof-out), box-shadow .4s, scale .24s;
+    }
+    .service { position: relative; isolation: isolate }
+    :is(.tile,.still,.service)::before {
+      content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+      border-radius: inherit; opacity: 0; transition: opacity .35s;
+      background: radial-gradient(260px circle at var(--mx) var(--my), #fff2, transparent 85%);
+    }
+    .service::before {
+      z-index: -1; background: radial-gradient(210px circle at var(--mx) var(--my), #fa3b552e, transparent 90%);
+    }
+    :is(.tile,.still,.service).sof-tilt::before { opacity: 1 }
+    :is(.tile,.still,.service).sof-tilt {
+      transform: perspective(950px) translateY(-4px) rotateX(var(--rx)) rotateY(var(--ry));
+      box-shadow: 0 15px 28px -16px #000b;
+      transition-duration: .25s, .19s, .32s, .18s;
+    }
+    :is(.tile,.still):active { scale: .985 }
+  }
+}
