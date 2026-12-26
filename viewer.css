@@ -112,3 +112,22 @@
 @media (max-width: 600px) {
   #viewer .chapters select { min-height: 44px; }
 }
+
+/* Size the player itself to the decoded frame, including height-limited screens. */
+#viewer #video:not([hidden]) {
+  display: block;
+  width: min(100%, calc(58dvh * var(--media-ratio, 1.77778)));
+  height: auto;
+  aspect-ratio: var(--media-ratio, auto);
+  max-height: none;
+  margin-inline: auto;
+}
+#viewer[data-aspect="square"] {width:min(94vw,calc(58dvh + 42px))}
+#ai-comparison .source-monitors video {
+  display:block;
+  width:min(100%, 44dvh);
+  height:auto;
+  max-height:none;
+  aspect-ratio:auto 1;
+  margin-inline:auto;
+}

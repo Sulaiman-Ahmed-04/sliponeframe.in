@@ -109,6 +109,18 @@
   const companion = make('button', 'companion-clip')
   companion.type = 'button'
   credit.after(companion)
+  const sourceButton = make('button', 'companion-clip', 'Source footage')
+  sourceButton.type = 'button'
+  sourceButton.setAttribute('aria-label', 'Source footage')
+  sourceButton.hidden = true
+  video.after(sourceButton)
+  let activeFilm
+  sourceButton.addEventListener('click', () => {
+    const film = activeFilm
+    video.pause()
+    viewer.close()
+    compareFilm(film)
+  })
   let mate
   companion.addEventListener('click', () => {
     if (mate) openViewer(mate)
@@ -151,6 +163,9 @@
   next.addEventListener('click', () => stepFrame(1))
   for (const name of ['loadedmetadata','timeupdate','seeked','durationchange']) video.addEventListener(name, reflectFrame)
   function openViewer(item, imageOnly = false, isReel = false) {
+    activeFilm = item.sourceTracks && !imageOnly ? item : null
+    sourceButton.hidden = !activeFilm
+    viewer.style.setProperty('--media-ratio', item.aspect === 'square' ? 1 : item.aspect === 'portrait' ? 9 / 16 : 16 / 9)
     mate = !imageOnly && item.companionId ? projects.find(candidate => candidate.id === item.companionId && candidate.id !== item.id) : null
     companion.hidden = !mate
     companion.textContent = mate ? (mate.sourceFootage ? 'View source footage' : 'Watch finished cut') : ''
@@ -185,7 +200,9 @@
     }
   }
   video.addEventListener('loadedmetadata', () => {
-    viewer.dataset.aspect = video.videoHeight > video.videoWidth ? 'portrait' : 'landscape'
+    if (!video.videoHeight) return
+    viewer.style.setProperty('--media-ratio', video.videoWidth / video.videoHeight)
+    viewer.dataset.aspect = video.videoWidth === video.videoHeight ? 'square' : video.videoHeight > video.videoWidth ? 'portrait' : 'landscape'
   })
   video.addEventListener('timeupdate', () => {
     if (byId('chapter-label').hidden || document.activeElement === chapterSelect) return
@@ -224,24 +241,119 @@
     return img
   }
   byId('filmstrip').replaceChildren(...projects.filter(p=>p.poster).slice(0,7).map(p=>thumbnail(p.poster)))
-  let currentFilter = 'All work'
-  const filters = ['All work', ...new Set(projects.map(p => p.category).filter(Boolean))]
+  const aiPreview = location.hash === '#ai-work' && projects.some(item => item.category === 'AI Work')
+  let currentFilter = aiPreview ? 'AI Work' : 'All work'
+  const comparison = byId('ai-comparison')
+  const finalPlayer = byId('comparison-final')
+  const angles = ['a', 'b'].map(key => ({
+    kind: key + '-roll', player: byId('source-' + key), cue: byId('cue-' + key), lane: byId('lane-' + key)
+  }))
+  let comparisonFilm
+  let syncTick = 0
+  function syncAngles(force = false) {
+    if (!comparison.open || !comparisonFilm) return
+    const time = finalPlayer.currentTime
+    const frame = Math.floor(time * comparisonFilm.fps)
+    for (const angle of angles) {
+      const shot = comparisonFilm.sourceTracks[angle.kind].clips.find(c => c.start <= frame && c.end > frame)
+      angle.cue.textContent = shot ? shot.title : 'No shot on this track'
+      if (angle.player.readyState && (force || Math.abs(angle.player.currentTime - time) > .10)) {
+        angle.player.currentTime = time
+      }
+      angle.player.playbackRate = finalPlayer.playbackRate
+      angle.lane.style.setProperty('--position', (100 * time / (finalPlayer.duration || 1)) + '%')
+    }
+  }
+  function followPlayback() {
+    syncAngles()
+    if (!finalPlayer.paused && comparison.open) syncTick = requestAnimationFrame(followPlayback)
+  }
+  function startAngles() {
+    syncAngles(true)
+    for (const angle of angles) angle.player.play().catch(() => {})
+    cancelAnimationFrame(syncTick)
+    followPlayback()
+  }
+  function pauseAngles() {
+    cancelAnimationFrame(syncTick)
+    for (const angle of angles) angle.player.pause()
+    syncAngles(true)
+  }
+  finalPlayer.addEventListener('playing', startAngles)
+  for (const event of ['pause', 'waiting', 'ended']) finalPlayer.addEventListener(event, pauseAngles)
+  finalPlayer.addEventListener('seeked', () => syncAngles(true))
+  for (const angle of angles) angle.player.addEventListener('loadedmetadata', () => syncAngles(true))
+  function compareFilm(film) {
+    comparisonFilm = film
+    byId('comparison-title').textContent = film.title + ' / Source footage'
+    finalPlayer.poster = safeMedia(film.poster)
+    finalPlayer.src = safeMedia(film.video)
+    const frameCount = Math.max(...Object.values(film.sourceTracks).flatMap(track => track.clips.map(c => c.end)))
+    for (const angle of angles) {
+      const track = film.sourceTracks[angle.kind]
+      angle.player.src = safeMedia(track.video)
+      angle.lane.replaceChildren(...track.clips.map(c => {
+        const button = make('button', '', c.title)
+        button.title = angle.kind.toUpperCase() + ' · ' + c.title + ' · ' + (c.start / film.fps).toFixed(2) + 's'
+        button.setAttribute('aria-label', 'Seek to ' + button.title)
+        button.style.left = (100 * c.start / frameCount) + '%'
+        button.style.width = (100 * (c.end - c.start) / frameCount) + '%'
+        button.addEventListener('click', () => { finalPlayer.currentTime = c.start / film.fps })
+        return button
+      }))
+    }
+    byId('take-count').textContent = film.rushes.length + ' full-length clips'
+    byId('rush-library').replaceChildren(...film.rushes.map(shot => {
+      const button = make('button', 'rush-preview')
+      button.type = 'button'
+      button.setAttribute('aria-label', 'Play full take: ' + shot.title)
+      button.append(thumbnail(shot.poster), make('span', '', shot.title), make('small', '', shot.duration))
+      button.addEventListener('click', () => {
+        finalPlayer.pause()
+        openViewer({...shot, category: film.title + ' / Original take'})
+      })
+      return button
+    }))
+    comparison.showModal()
+    comparison.scrollTop = 0
+    syncAngles(true)
+  }
+  comparison.addEventListener('close', () => {
+    comparisonFilm = null
+    cancelAnimationFrame(syncTick)
+    for (const player of [finalPlayer, ...angles.map(angle => angle.player)]) {
+      player.pause()
+      player.removeAttribute('src')
+      player.load()
+    }
+  })
+  const categories = [...new Set(projects.map(p => p.category).filter(Boolean))]
+  const filters = ['All work', ...categories.filter(name => name !== 'Source footage')]
+  if (categories.includes('Source footage')) filters.push('Source footage')
   function renderProjects() {
     const grid = byId('project-grid')
+    grid.classList.toggle('ai-project-grid', currentFilter === 'AI Work')
     const visible = projects.filter(p => currentFilter === 'All work' ? !p.sourceFootage : p.category === currentFilter)
-    grid.replaceChildren(...visible.map(item => {
+    const cards = visible.map(item => ({item, source: false}))
+    if (currentFilter === 'Source footage') {
+      for (const item of projects.filter(p => p.rushes?.length)) cards.push({item, source: true})
+    }
+    grid.replaceChildren(...cards.map(({item, source}) => {
+      const title = source ? item.title + ' / Source footage' : item.title
+      const poster = source ? item.rushes[0].poster : item.poster
       const card = make('article','project')
       const play = make('button','tile')
-      play.setAttribute('aria-label','Play '+item.title)
-      if (item.poster) play.append(thumbnail(item.poster))
+      play.setAttribute('aria-label','Play '+title)
+      if (poster) play.append(thumbnail(poster))
       const disc = make('span','tile-play')
       disc.append(make('span','play-icon'))
       play.append(disc)
-      play.addEventListener('click',()=>openViewer(item))
+      play.addEventListener('click',()=>source ? compareFilm(item) : openViewer(item))
       const meta = make('p','project-meta')
-      meta.append(make('span','',item.category),make('span','',[item.demo ? 'Demo' : '',item.duration].filter(Boolean).join(' / ')))
-      card.append(play,meta,make('h3','',item.title))
-      if (item.description) card.append(make('p','project-note',item.description))
+      meta.append(make('span','',source ? 'Source footage' : item.category),make('span','',[item.demo ? 'Demo' : '',source ? item.rushes.length + ' takes' : item.duration].filter(Boolean).join(' / ')))
+      card.append(play,meta,make('h3','',title))
+      if (!source && item.description) card.append(make('p','project-note',item.description))
+      if (item.sourceTracks && !source) card.classList.add('ai-film')
       return card
     }))
     for (const button of byId('filters').children) button.setAttribute('aria-pressed',String(button.textContent === currentFilter))
@@ -252,6 +364,7 @@
     return button
   }))
   renderProjects()
+  if (aiPreview) window.addEventListener('load', () => byId('filters').scrollIntoView({block: 'start', behavior: 'instant'}), {once:true})
   const services = data.services || []
   byId('exp-fact').textContent = profile.experienceLabel || ''
   byId('exp-fact').hidden = !profile.experienceLabel

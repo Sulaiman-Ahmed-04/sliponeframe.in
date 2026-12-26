@@ -127,6 +127,326 @@ window.PORTFOLIO = {
       "credit": "Source footage for the edit by Sulaiman Ahmed.",
       "companionId": "podcast",
       "sourceFootage": true
+    },
+    {
+      "id": "astro-daily",
+      "title": "Astro Daily",
+      "category": "AI Work",
+      "video": "assets/work/ai/astro-daily/film.mp4",
+      "poster": "assets/work/ai/astro-daily/cover.webp",
+      "duration": "00:50",
+      "fps": 24,
+      "aspect": "square",
+      "description": "Hindi astrology app film. Presenter-led scenes introduce palm reading and birth charts.",
+      "credit": "Edit by Sulaiman Ahmed",
+      "rushes": [
+        {
+          "title": "Opening take A",
+          "video": "assets/work/ai/astro-daily/a.mp4",
+          "poster": "assets/work/ai/astro-daily/a.webp",
+          "duration": "0:10"
+        },
+        {
+          "title": "Open palm",
+          "video": "assets/work/ai/astro-daily/palm.mp4",
+          "poster": "assets/work/ai/astro-daily/palm.webp",
+          "duration": "0:06"
+        },
+        {
+          "title": "Portrait",
+          "video": "assets/work/ai/astro-daily/face.mp4",
+          "poster": "assets/work/ai/astro-daily/face.webp",
+          "duration": "0:06"
+        },
+        {
+          "title": "Birth chart",
+          "video": "assets/work/ai/astro-daily/chart.mp4",
+          "poster": "assets/work/ai/astro-daily/chart.webp",
+          "duration": "0:06"
+        },
+        {
+          "title": "Zodiac wheel",
+          "video": "assets/work/ai/astro-daily/wheel.mp4",
+          "poster": "assets/work/ai/astro-daily/wheel.webp",
+          "duration": "0:14"
+        },
+        {
+          "title": "Doorway",
+          "video": "assets/work/ai/astro-daily/door.mp4",
+          "poster": "assets/work/ai/astro-daily/door.webp",
+          "duration": "0:06"
+        },
+        {
+          "title": "Phone",
+          "video": "assets/work/ai/astro-daily/phone.mp4",
+          "poster": "assets/work/ai/astro-daily/phone.webp",
+          "duration": "0:06"
+        }
+      ],
+      "sourceTracks": {
+        "a-roll": {
+          "video": "assets/work/ai/astro-daily/a-roll.mp4",
+          "clips": [
+            {
+              "start": 0,
+              "end": 201,
+              "title": "A question"
+            },
+            {
+              "start": 201,
+              "end": 411,
+              "title": "A world"
+            },
+            {
+              "start": 411,
+              "end": 606,
+              "title": "Your palm"
+            },
+            {
+              "start": 606,
+              "end": 818,
+              "title": "Your chart"
+            },
+            {
+              "start": 818,
+              "end": 1004,
+              "title": "The offer"
+            },
+            {
+              "start": 1004,
+              "end": 1200,
+              "title": "The invitation"
+            }
+          ]
+        },
+        "b-roll": {
+          "video": "assets/work/ai/astro-daily/b-roll.mp4",
+          "clips": [
+            {
+              "start": 0,
+              "end": 72,
+              "title": "Flame to lotus"
+            },
+            {
+              "start": 154,
+              "end": 235,
+              "title": "Temple bells"
+            },
+            {
+              "start": 238,
+              "end": 345,
+              "title": "Constellations"
+            },
+            {
+              "start": 345,
+              "end": 448,
+              "title": "Rashi"
+            },
+            {
+              "start": 532,
+              "end": 602,
+              "title": "Palm photography"
+            },
+            {
+              "start": 602,
+              "end": 658,
+              "title": "Face photography"
+            },
+            {
+              "start": 658,
+              "end": 700,
+              "title": "Chart photography"
+            },
+            {
+              "start": 700,
+              "end": 766,
+              "title": "Number field"
+            },
+            {
+              "start": 825,
+              "end": 929,
+              "title": "Offer aureole"
+            },
+            {
+              "start": 942,
+              "end": 1015,
+              "title": "Palace door"
+            },
+            {
+              "start": 1015,
+              "end": 1106,
+              "title": "A smile"
+            },
+            {
+              "start": 1120,
+              "end": 1200,
+              "title": "Final lotus"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "aaradhya",
+      "title": "Aaradhya",
+      "category": "AI Work",
+      "video": "assets/work/ai/aaradhya/film.mp4",
+      "poster": "assets/work/ai/aaradhya/cover.webp",
+      "duration": "00:25",
+      "fps": 24,
+      "aspect": "square",
+      "description": "Bengali devotional app film. Temple details and riverside scenes lead into the ringtone reveal.",
+      "credit": "Edit by Sulaiman Ahmed",
+      "rushes": [
+        {
+          "title": "Opening take A",
+          "video": "assets/work/ai/aaradhya/h1s.mp4",
+          "poster": "assets/work/ai/aaradhya/h1s.webp",
+          "duration": "0:10"
+        },
+        {
+          "title": "Temple bell",
+          "video": "assets/work/ai/aaradhya/bell02.mp4",
+          "poster": "assets/work/ai/aaradhya/bell02.webp",
+          "duration": "0:10"
+        },
+        {
+          "title": "Radha",
+          "video": "assets/work/ai/aaradhya/radha.mp4",
+          "poster": "assets/work/ai/aaradhya/radha.webp",
+          "duration": "0:10"
+        },
+        {
+          "title": "Shiva",
+          "video": "assets/work/ai/aaradhya/shiva.mp4",
+          "poster": "assets/work/ai/aaradhya/shiva.webp",
+          "duration": "0:10"
+        },
+        {
+          "title": "Riverside ghat",
+          "video": "assets/work/ai/aaradhya/ghat02.mp4",
+          "poster": "assets/work/ai/aaradhya/ghat02.webp",
+          "duration": "0:04"
+        },
+        {
+          "title": "Morning bhajan",
+          "video": "assets/work/ai/aaradhya/bhajan02.mp4",
+          "poster": "assets/work/ai/aaradhya/bhajan02.webp",
+          "duration": "0:04"
+        }
+      ],
+      "sourceTracks": {
+        "a-roll": {
+          "video": "assets/work/ai/aaradhya/a-roll.mp4",
+          "clips": [
+            {
+              "start": 6,
+              "end": 24,
+              "title": "Imagine"
+            },
+            {
+              "start": 24,
+              "end": 83,
+              "title": "A call for you"
+            },
+            {
+              "start": 282,
+              "end": 341,
+              "title": "The app"
+            },
+            {
+              "start": 377,
+              "end": 395,
+              "title": "An invitation"
+            },
+            {
+              "start": 395,
+              "end": 438,
+              "title": "Open palms"
+            },
+            {
+              "start": 534,
+              "end": 600,
+              "title": "One tap"
+            }
+          ]
+        },
+        "b-roll": {
+          "video": "assets/work/ai/aaradhya/b-roll.mp4",
+          "clips": [
+            {
+              "start": 0,
+              "end": 17,
+              "title": "Shrine at sunrise"
+            },
+            {
+              "start": 17,
+              "end": 84,
+              "title": "Invitation"
+            },
+            {
+              "start": 84,
+              "end": 126,
+              "title": "Radha and Krishna"
+            },
+            {
+              "start": 126,
+              "end": 182,
+              "title": "Shiva"
+            },
+            {
+              "start": 182,
+              "end": 210,
+              "title": "Lamps on the Ganges"
+            },
+            {
+              "start": 210,
+              "end": 251,
+              "title": "Kirtan"
+            },
+            {
+              "start": 251,
+              "end": 282,
+              "title": "The sanctuary"
+            },
+            {
+              "start": 282,
+              "end": 338,
+              "title": "Aaradhya"
+            },
+            {
+              "start": 338,
+              "end": 379,
+              "title": "Ringtones"
+            },
+            {
+              "start": 379,
+              "end": 438,
+              "title": "The offer"
+            },
+            {
+              "start": 438,
+              "end": 466,
+              "title": "Your phone"
+            },
+            {
+              "start": 466,
+              "end": 490,
+              "title": "Your day"
+            },
+            {
+              "start": 490,
+              "end": 534,
+              "title": "A quiet smile"
+            },
+            {
+              "start": 534,
+              "end": 600,
+              "title": "The invitation"
+            }
+          ]
+        }
+      }
     }
   ],
   "services": [

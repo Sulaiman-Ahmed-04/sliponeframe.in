@@ -344,3 +344,30 @@ dialog{color:var(--white);width:min(800px,92vw);max-height:90dvh;background:#191
   .about-panel { grid-template-columns: minmax(0,.63fr) minmax(0,1fr); }
   .portrait-panel { height: clamp(25.625rem, 21vw, 30rem); }
 }
+
+
+#filters { scroll-margin-top: 5.75rem; }
+@media(min-width:720px){#project-grid.ai-project-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ai-film .tile img{object-position:center 15%}
+#ai-comparison{width:min(1100px,94vw);max-height:92dvh;overflow:auto;padding:clamp(14px,2vw,28px);background:#191417;color:var(--white);border:1px solid var(--line);border-radius:14px}
+#ai-comparison::backdrop{background:#090709df}
+#ai-comparison h2{margin:.3em 0;font-size:clamp(1.7rem,3.6vw,3rem)}
+
+.source-monitors{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:12px}
+.source-monitors section{min-width:0}
+.source-monitors h3,.rush-head h3{font-size:1rem;margin:.4rem 0}
+.source-monitors h3 small,.rush-head span,.source-monitors p{font: .78rem/1.4 system-ui;color:var(--muted)}
+.source-monitors video{display:block;width:100%;aspect-ratio:1;background:#100e10;object-fit:contain;border-radius:5px}
+.source-monitors p{margin:.3em 0}
+.cut-map{margin:16px 0;border-block:1px solid var(--line);padding:12px 0}
+.cut-lane{position:relative;height:24px;background:#100d10;margin:4px 0}
+.cut-lane button{position:absolute;height:100%;border:1px solid #191417;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:left;padding:0 3px;background:#563444;color:white;font-size:11px}
+#lane-b button{background:#30494b}
+.cut-lane::after{content:'';position:absolute;left:var(--position,0%);height:100%;border-left:2px solid white;pointer-events:none}
+.rush-head{display:flex;align-items:baseline;gap:1rem}
+#rush-library{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:12px}
+.rush-preview{position:relative;text-align:left;border:0;padding:0;background:transparent;color:var(--white);font:inherit}
+.rush-preview img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:4px}
+.rush-preview span{display:block;font-size:.8rem;margin-top:.25rem}
+.rush-preview small{position:absolute;top:4px;right:4px;padding:1px 3px;background:#000b;border-radius:3px;font:10px/1.4 monospace}
+@media(max-width:620px){.source-monitors{grid-template-columns:repeat(2,minmax(0,1fr))}.source-monitors section:first-child{grid-column:1/-1}.source-monitors section:first-child video{height:28vh}.source-monitors video{max-height:18vh}.source-monitors section:first-child video{max-height:none}}
