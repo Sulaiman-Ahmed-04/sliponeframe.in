@@ -163,7 +163,7 @@
   next.addEventListener('click', () => stepFrame(1))
   for (const name of ['loadedmetadata','timeupdate','seeked','durationchange']) video.addEventListener(name, reflectFrame)
   function openViewer(item, imageOnly = false, isReel = false) {
-    activeFilm = item.sourceTracks && !imageOnly ? item : null
+    activeFilm = item.rushes?.length && !imageOnly ? item : null
     sourceButton.hidden = !activeFilm
     viewer.style.setProperty('--media-ratio', item.aspect === 'square' ? 1 : item.aspect === 'portrait' ? 9 / 16 : 16 / 9)
     mate = !imageOnly && item.companionId ? projects.find(candidate => candidate.id === item.companionId && candidate.id !== item.id) : null
@@ -245,63 +245,10 @@
   let currentFilter = aiPreview ? 'AI Work' : 'All work'
   const comparison = byId('ai-comparison')
   const finalPlayer = byId('comparison-final')
-  const angles = ['a', 'b'].map(key => ({
-    kind: key + '-roll', player: byId('source-' + key), cue: byId('cue-' + key), lane: byId('lane-' + key)
-  }))
-  let comparisonFilm
-  let syncTick = 0
-  function syncAngles(force = false) {
-    if (!comparison.open || !comparisonFilm) return
-    const time = finalPlayer.currentTime
-    const frame = Math.floor(time * comparisonFilm.fps)
-    for (const angle of angles) {
-      const shot = comparisonFilm.sourceTracks[angle.kind].clips.find(c => c.start <= frame && c.end > frame)
-      angle.cue.textContent = shot ? shot.title : 'No shot on this track'
-      if (angle.player.readyState && (force || Math.abs(angle.player.currentTime - time) > .10)) {
-        angle.player.currentTime = time
-      }
-      angle.player.playbackRate = finalPlayer.playbackRate
-      angle.lane.style.setProperty('--position', (100 * time / (finalPlayer.duration || 1)) + '%')
-    }
-  }
-  function followPlayback() {
-    syncAngles()
-    if (!finalPlayer.paused && comparison.open) syncTick = requestAnimationFrame(followPlayback)
-  }
-  function startAngles() {
-    syncAngles(true)
-    for (const angle of angles) angle.player.play().catch(() => {})
-    cancelAnimationFrame(syncTick)
-    followPlayback()
-  }
-  function pauseAngles() {
-    cancelAnimationFrame(syncTick)
-    for (const angle of angles) angle.player.pause()
-    syncAngles(true)
-  }
-  finalPlayer.addEventListener('playing', startAngles)
-  for (const event of ['pause', 'waiting', 'ended']) finalPlayer.addEventListener(event, pauseAngles)
-  finalPlayer.addEventListener('seeked', () => syncAngles(true))
-  for (const angle of angles) angle.player.addEventListener('loadedmetadata', () => syncAngles(true))
   function compareFilm(film) {
-    comparisonFilm = film
     byId('comparison-title').textContent = film.title + ' / Source footage'
     finalPlayer.poster = safeMedia(film.poster)
     finalPlayer.src = safeMedia(film.video)
-    const frameCount = Math.max(...Object.values(film.sourceTracks).flatMap(track => track.clips.map(c => c.end)))
-    for (const angle of angles) {
-      const track = film.sourceTracks[angle.kind]
-      angle.player.src = safeMedia(track.video)
-      angle.lane.replaceChildren(...track.clips.map(c => {
-        const button = make('button', '', c.title)
-        button.title = angle.kind.toUpperCase() + ' · ' + c.title + ' · ' + (c.start / film.fps).toFixed(2) + 's'
-        button.setAttribute('aria-label', 'Seek to ' + button.title)
-        button.style.left = (100 * c.start / frameCount) + '%'
-        button.style.width = (100 * (c.end - c.start) / frameCount) + '%'
-        button.addEventListener('click', () => { finalPlayer.currentTime = c.start / film.fps })
-        return button
-      }))
-    }
     byId('take-count').textContent = film.rushes.length + ' full-length clips'
     byId('rush-library').replaceChildren(...film.rushes.map(shot => {
       const button = make('button', 'rush-preview')
@@ -316,16 +263,11 @@
     }))
     comparison.showModal()
     comparison.scrollTop = 0
-    syncAngles(true)
   }
   comparison.addEventListener('close', () => {
-    comparisonFilm = null
-    cancelAnimationFrame(syncTick)
-    for (const player of [finalPlayer, ...angles.map(angle => angle.player)]) {
-      player.pause()
-      player.removeAttribute('src')
-      player.load()
-    }
+    finalPlayer.pause()
+    finalPlayer.removeAttribute('src')
+    finalPlayer.load()
   })
   const categories = [...new Set(projects.map(p => p.category).filter(Boolean))]
   const filters = ['All work', ...categories.filter(name => name !== 'Source footage')]
@@ -353,7 +295,7 @@
       meta.append(make('span','',source ? 'Source footage' : item.category),make('span','',[item.demo ? 'Demo' : '',source ? item.rushes.length + ' takes' : item.duration].filter(Boolean).join(' / ')))
       card.append(play,meta,make('h3','',title))
       if (!source && item.description) card.append(make('p','project-note',item.description))
-      if (item.sourceTracks && !source) card.classList.add('ai-film')
+      if (item.rushes?.length && !source) card.classList.add('ai-film')
       return card
     }))
     for (const button of byId('filters').children) button.setAttribute('aria-pressed',String(button.textContent === currentFilter))
